@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Fluorescent Tube Electrical Simulation</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- HEADER -->
+
+    <header class="main-header">
+
+        <div class="header-title">
+            <h1>FLUORESCENT TUBE ELECTRICAL SIMULATION</h1>
+            <p>Electrical Characteristics & Transient Analysis</p>
+        </div>
+
+        <div class="header-status">
+            <span class="status-indicator"></span>
+            <span>SIMULATION SYSTEM</span>
+        </div>
+
+    </header>
+
+
+    <!-- MODE SELECTION -->
+
+    <section class="mode-section">
+
+        <div class="mode-heading">
+            <h2>OPERATING MODE</h2>
+        </div>
+
+        <div class="mode-controls">
+
+            <button id="simulationMode" class="mode-button active">
+                VIRTUAL SIMULATION
+            </button>
+
+            <button id="hardwareMode" class="mode-button" disabled
+                title="Hardware mode will be implemented later">
+                HARDWARE MONITORING
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- MAIN TUBE VISUALIZATION -->
+
+    <section class="tube-section">
+
+        <div class="section-heading">
+            <h2>FLUORESCENT TUBE VISUALIZATION</h2>
+            <span class="section-tag">LIVE SIMULATION</span>
+        </div>
+
+        <div class="tube-container">
+
+            <div class="tube-label">
+                FLUORESCENT GLASS TUBE
+            </div>
+
+            <svg id="tubeGraphic"
+                 viewBox="0 0 900 230"
+                 role="img"
+                 aria-label="Illustration of a fluorescent tube with two electrodes">
+
+                <defs>
+
+                    <linearGradient id="tubeGlass"
+                        x1="0" y1="0" x2="0" y2="1">
+
+                        <stop offset="0%" stop-color="#ffffff"/>
+                        <stop offset="45%" stop-color="#c8e7ec"/>
+                        <stop offset="100%" stop-color="#718a96"/>
+
+                    </linearGradient>
+
+                    <linearGradient id="tubeLight"
+                        x1="0" y1="0" x2="1" y2="0">
+
+                        <stop offset="0%" stop-color="#ffffff"/>
+                        <stop offset="50%" stop-color="#e5fbff"/>
+                        <stop offset="100%" stop-color="#ffffff"/>
+
+                    </linearGradient>
+
+                </defs>
+
+
+                <!-- LEFT ELECTRODE -->
+
+                <rect x="75" y="80" width="35" height="65"
+                    rx="7" fill="#89949e"
+                    stroke="#c6d0d8" stroke-width="3"/>
+
+                <path d="M85 90 Q110 112 85 135"
+                    stroke="#ff8b35"
+                    stroke-width="5"
+                    fill="none"
+                    id="leftFilament"/>
+
+
+                <!-- TUBE BODY -->
+
+                <rect x="105" y="87" width="690" height="50"
+                    rx="25"
+                    fill="url(#tubeGlass)"
+                    stroke="#d4e8ee"
+                    stroke-width="3"/>
+
+
+                <!-- INTERNAL LIGHT -->
+
+                <rect id="tubeIllumination"
+                    x="115" y="97" width="670" height="30"
+                    rx="15"
+                    fill="url(#tubeLight)"
+                    opacity="0.08"/>
+
+
+                <!-- RIGHT ELECTRODE -->
+
+                <rect x="790" y="80" width="35" height="65"
+                    rx="7" fill="#89949e"
+                    stroke="#c6d0d8" stroke-width="3"/>
+
+                <path d="M815 90 Q790 112 815 135"
+                    stroke="#ff8b35"
+                    stroke-width="5"
+                    fill="none"
+                    id="rightFilament"/>
+
+            </svg>
+
+
+            <!-- COMPONENT LABELS -->
+
+            <div class="tube-labels">
+
+                <div class="component-label">
+                    <strong>ELECTRODE 1</strong>
+                    <span>LEFT FILAMENT</span>
+                </div>
+
+                <div class="component-label">
+                    <strong>FLUORESCENT TUBE</strong>
+                    <span>DISCHARGE / ILLUMINATION REGION</span>
+                </div>
+
+                <div class="component-label">
+                    <strong>ELECTRODE 2</strong>
+                    <span>RIGHT FILAMENT</span>
+                </div>
+
+            </div>
+
+
+            <div class="tube-state">
+
+                <span>ILLUMINATION STATUS:</span>
+
+                <strong id="tubeStatus">OFF</strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ELECTRICAL CIRCUIT COMPONENTS -->
+
+    <section class="circuit-section">
+
+        <div class="section-heading">
+            <h2>ELECTRICAL COMPONENTS</h2>
+            <span class="section-tag">SYSTEM OVERVIEW</span>
+        </div>
+
+
+        <div class="component-grid">
+
+
+            <!-- POWER SUPPLY -->
+
+            <div class="component-card">
+
+                <div class="component-icon">⚡</div>
+
+                <h3>POWER SUPPLY</h3>
+
+                <p>Input Voltage Source</p>
+
+                <strong id="supplyDisplay">5.0 V</strong>
+
+            </div>
+
+
+            <!-- STARTER -->
+
+            <div class="component-card">
+
+                <div class="component-icon">⇄</div>
+
+                <h3>STARTER</h3>
+
+                <p>Relay-Based Switching</p>
+
+                <strong id="starterDisplay">OPEN</strong>
+
+            </div>
+
+
+            <!-- INDUCTOR -->
+
+            <div class="component-card">
+
+                <div class="component-icon">∿</div>
+
+                <h3>CHOKE / INDUCTOR</h3>
+
+                <p>Inductive Energy Storage</p>
+
+                <strong id="inductorDisplay">5 mH</strong>
+
+            </div>
+
+
+            <!-- ELECTRODES -->
+
+            <div class="component-card">
+
+                <div class="component-icon">◎</div>
+
+                <h3>ELECTRODES</h3>
+
+                <p>Tube-End Filaments</p>
+
+                <strong>2 UNITS</strong>
+
+            </div>
+
+
+            <!-- VOLTAGE SENSOR -->
+
+            <div class="component-card">
+
+                <div class="component-icon">◉</div>
+
+                <h3>VOLTAGE SENSOR</h3>
+
+                <p>Voltage Measurement</p>
+
+                <strong>MONITORING</strong>
+
+            </div>
+
+
+            <!-- CONTROLLER -->
+
+            <div class="component-card">
+
+                <div class="component-icon">▣</div>
+
+                <h3>ESP32 CONTROLLER</h3>
+
+                <p>Monitoring & Control</p>
+
+                <strong id="controllerStatus">SIMULATED</strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- PARAMETER CONFIGURATION -->
+
+    <section class="parameter-section">
+
+        <div class="section-heading">
+
+            <h2>ELECTRICAL PARAMETER CONFIGURATION</h2>
+
+            <span class="section-tag">USER INPUT</span>
+
+        </div>
+
+
+        <div class="parameter-grid">
+
+
+            <!-- VOLTAGE -->
+
+            <div class="parameter-card">
+
+                <label for="voltageInput">
+                    SUPPLY VOLTAGE
+                </label>
+
+                <div class="input-value">
+
+                    <input type="number"
+                        id="voltageInput"
+                        min="0"
+                        max="12"
+                        step="0.1"
+                        value="5">
+
+                    <span>V</span>
+
+                </div>
+
+                <input type="range"
+                    id="voltageSlider"
+                    min="0"
+                    max="12"
+                    step="0.1"
+                    value="5">
+
+            </div>
+
+
+            <!-- INDUCTANCE -->
+
+            <div class="parameter-card">
+
+                <label for="inductanceInput">
+                    INDUCTANCE VALUE
+                </label>
+
+                <div class="input-value">
+
+                    <input type="number"
+                        id="inductanceInput"
+                        min="1"
+                        max="100"
+                        step="1"
+                        value="5">
+
+                    <span>mH</span>
+
+                </div>
+
+                <input type="range"
+                    id="inductanceSlider"
+                    min="1"
+                    max="100"
+                    step="1"
+                    value="5">
+
+            </div>
+
+
+            <!-- CURRENT -->
+
+            <div class="parameter-card">
+
+                <label for="currentInput">
+                    INDUCTOR CURRENT
+                </label>
+
+                <div class="input-value">
+
+                    <input type="number"
+                        id="currentInput"
+                        min="0"
+                        max="5"
+                        step="0.01"
+                        value="0.2">
+
+                    <span>A</span>
+
+                </div>
+
+                <input type="range"
+                    id="currentSlider"
+                    min="0"
+                    max="5"
+                    step="0.01"
+                    value="0.2">
+
+            </div>
+
+
+            <!-- STARTER -->
+
+            <div class="parameter-card">
+
+                <label for="starterControl">
+                    STARTER CONDITION
+                </label>
+
+                <select id="starterControl">
+
+                    <option value="open">OPEN</option>
+
+                    <option value="closed">CLOSED</option>
+
+                </select>
+
+                <p class="parameter-description">
+                    Relay starter switching state
+                </p>
+
+            </div>
+
+        </div>
+
+        <p class="simulation-warning">
+            SIMULATION PARAMETERS: Values entered here are used by the
+            mathematical model and do not represent actual hardware readings.
+        </p>
+
+    </section>
+
+
+    <!-- DIGITAL MEASUREMENT PANEL -->
+
+    <section class="measurement-section">
+
+        <div class="section-heading">
+
+            <h2>ELECTRICAL MEASUREMENTS</h2>
+
+            <span class="section-tag">DIGITAL INSTRUMENTATION</span>
+
+        </div>
+
+
+        <div class="measurement-grid">
+
+
+            <div class="meter-card">
+
+                <h3>INPUT VOLTAGE</h3>
+
+                <div class="meter-value">
+                    <span id="inputVoltageValue">5.00</span>
+                    <small>V</small>
+                </div>
+
+                <p>Supply voltage</p>
+
+            </div>
+
+
+            <div class="meter-card">
+
+                <h3>INDUCTOR VOLTAGE</h3>
+
+                <div class="meter-value">
+                    <span id="inductorVoltageValue">0.00</span>
+                    <small>V</small>
+                </div>
+
+                <p>Inductor terminal voltage</p>
+
+            </div>
+
+
+            <div class="meter-card">
+
+                <h3>INDUCTOR CURRENT</h3>
+
+                <div class="meter-value">
+                    <span id="currentValue">0.20</span>
+                    <small>A</small>
+                </div>
+
+                <p>Current through inductor</p>
+
+            </div>
+
+
+            <div class="meter-card">
+
+                <h3>PEAK VOLTAGE</h3>
+
+                <div class="meter-value">
+                    <span id="peakVoltageValue">0.00</span>
+                    <small>V</small>
+                </div>
+
+                <p>Simulated peak voltage</p>
+
+            </div>
+
+
+            <div class="meter-card">
+
+                <h3>MAGNETIC ENERGY</h3>
+
+                <div class="meter-value">
+                    <span id="energyValue">0.00</span>
+                    <small>mJ</small>
+                </div>
+
+                <p>Stored magnetic energy</p>
+
+            </div>
+
+
+            <div class="meter-card">
+
+                <h3>INDUCTANCE</h3>
+
+                <div class="meter-value">
+                    <span id="measuredInductance">5.00</span>
+                    <small>mH</small>
+                </div>
+
+                <p>Selected inductance</p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- WAVEFORM ANALYSIS -->
+
+    <section class="waveform-section">
+
+        <div class="section-heading">
+
+            <h2>VOLTAGE TRANSIENT ANALYSIS</h2>
+
+            <span class="section-tag">WAVEFORM MONITOR</span>
+
+        </div>
+
+
+        <div class="chart-card">
+
+            <div class="chart-heading">
+
+                <h3>VOLTAGE VS TIME</h3>
+
+                <span>SIMULATED DATA</span>
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="voltageChart"></canvas>
+
+            </div>
+
+        </div>
+
+
+        <div class="chart-card">
+
+            <div class="chart-heading">
+
+                <h3>CURRENT VS TIME</h3>
+
+                <span>SIMULATED DATA</span>
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="currentChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- SIMULATION CONTROL -->
+
+    <section class="control-section">
+
+        <div class="section-heading">
+
+            <h2>SIMULATION CONTROL PANEL</h2>
+
+        </div>
+
+
+        <div class="control-buttons">
+
+            <button id="startButton" class="start-button">
+                ▶ START SIMULATION
+            </button>
+
+            <button id="pauseButton" class="pause-button">
+                Ⅱ PAUSE
+            </button>
+
+            <button id="resetButton" class="reset-button">
+                ↻ RESET
+            </button>
+
+        </div>
+
+
+        <div class="simulation-status">
+
+            <span>SIMULATION STATUS:</span>
+
+            <strong id="simulationStatus">READY</strong>
+
+        </div>
+
+    </section>
+
+
+    <!-- HARDWARE MONITORING -->
+
+    <section class="hardware-section">
+
+        <div class="section-heading">
+
+            <h2>HARDWARE MONITORING</h2>
+
+            <span class="section-tag">ESP32 INTERFACE</span>
+
+        </div>
+
+
+        <div class="hardware-grid">
+
+            <div class="hardware-card">
+
+                <h3>ESP32 CONNECTION</h3>
+
+                <strong id="espStatus">NOT CONNECTED</strong>
+
+            </div>
+
+
+            <div class="hardware-card">
+
+                <h3>LIVE VOLTAGE</h3>
+
+                <strong id="hardwareVoltage">-- V</strong>
+
+            </div>
+
+
+            <div class="hardware-card">
+
+                <h3>LIVE CURRENT</h3>
+
+                <strong id="hardwareCurrent">-- A</strong>
+
+            </div>
+
+        </div>
+
+
+        <p class="hardware-note">
+            Hardware monitoring will be activated after ESP32 communication
+            is implemented. No live hardware measurements are currently available.
+        </p>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer class="main-footer">
+
+        <p>
+            FLUORESCENT TUBE ELECTRICAL SIMULATION SYSTEM
+        </p>
+
+        <span>
+            Educational Engineering Simulation | Virtual Measurements
+        </span>
+
+    </footer>
+
+
+</div>
+
+</body>
+
+</html>
