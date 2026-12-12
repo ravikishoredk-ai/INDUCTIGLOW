@@ -8,7 +8,6 @@
     <title>Fluorescent Tube Electrical Simulation</title>
 
     <link rel="stylesheet" href="style.css">
-
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="script.js" defer></script>
 </head>
@@ -22,7 +21,9 @@
         <div>
             <p class="eyebrow">ELECTRICAL ENGINEERING LABORATORY</p>
             <h1>FLUORESCENT TUBE ELECTRICAL SIMULATION</h1>
-            <p class="subtitle">Electrical Characteristics & Transient Analysis</p>
+            <p class="subtitle">
+                Electrical Characteristics & Transient Analysis
+            </p>
         </div>
 
         <div class="system-status">
@@ -32,7 +33,7 @@
     </header>
 
 
-    <!-- MAIN SIMULATION -->
+    <!-- 01: MAIN SIMULATION -->
     <section class="panel">
 
         <div class="section-heading">
@@ -40,30 +41,29 @@
                 <span class="section-number">01</span>
                 <h2>Fluorescent Tube Simulation</h2>
             </div>
+
             <span class="live-label">LIVE SIMULATION</span>
         </div>
 
         <div class="tube-container">
 
-            <div class="tube-label left-label">
-                CATHODE 1
-            </div>
+            <div class="tube-label">CATHODE 1</div>
 
             <div class="tube-assembly">
 
-                <div class="electrode left-electrode" id="leftFilament"></div>
+                <div class="electrode" id="leftFilament"></div>
 
                 <div class="tube-body" id="tubeIllumination">
-                    <span class="tube-text">FLUORESCENT DISCHARGE TUBE</span>
+                    <span class="tube-text">
+                        FLUORESCENT DISCHARGE TUBE
+                    </span>
                 </div>
 
-                <div class="electrode right-electrode" id="rightFilament"></div>
+                <div class="electrode" id="rightFilament"></div>
 
             </div>
 
-            <div class="tube-label right-label">
-                CATHODE 2
-            </div>
+            <div class="tube-label">CATHODE 2</div>
 
         </div>
 
@@ -71,9 +71,7 @@
             <span id="tubeStatus">LAMP OFF</span>
         </div>
 
-
-        <!-- SEQUENCE -->
-        <h3 class="subheading">Operating Sequence</h3>
+        <h3 class="subheading">OPERATING SEQUENCE</h3>
 
         <div class="sequence-grid">
 
@@ -112,7 +110,7 @@
     </section>
 
 
-    <!-- COMPONENT STATUS -->
+    <!-- 02: COMPONENT STATUS -->
     <section class="panel">
 
         <div class="section-heading">
@@ -153,7 +151,7 @@
     </section>
 
 
-    <!-- PARAMETERS -->
+    <!-- 03: PARAMETERS -->
     <section class="panel">
 
         <div class="section-heading">
@@ -211,7 +209,7 @@
     </section>
 
 
-    <!-- MEASUREMENTS -->
+    <!-- 04: ELECTRICAL MEASUREMENTS -->
     <section class="panel">
 
         <div class="section-heading">
@@ -238,59 +236,75 @@
                 <strong id="currentValue">0.20 A</strong>
             </div>
 
-            <div class="measurement-card highlight">
+            <div class="measurement-card peak-card">
                 <span>PEAK VOLTAGE</span>
-                <strong id="peakVoltageValue">5.00 V</strong>
-            </div>
-
-            <div class="measurement-card">
-                <span>STORED ENERGY</span>
-                <strong id="energyValue">0.0001 J</strong>
-            </div>
-
-            <div class="measurement-card">
-                <span>INDUCTANCE</span>
-                <strong id="measuredInductance">5 mH</strong>
+                <strong id="peakVoltageValue">5.20 V</strong>
             </div>
 
         </div>
 
-        <p class="note">
-            Values are calculated from the simulation parameters.
-            The transient voltage is an illustrative model, not a physical measurement.
-        </p>
+        <div class="calculation-info">
+            <div>
+                <span>STORED ENERGY</span>
+                <strong id="energyValue">0.000100 J</strong>
+            </div>
+
+            <div>
+                <span>INDUCTANCE</span>
+                <strong id="measuredInductance">5 mH</strong>
+            </div>
+        </div>
 
     </section>
 
 
-    <!-- GRAPHS -->
+    <!-- 05: PEAK VOLTAGE GRAPH -->
     <section class="panel">
 
         <div class="section-heading">
             <div>
                 <span class="section-number">05</span>
-                <h2>Live Waveform Analysis</h2>
+                <h2>Live Voltage Transient Analysis</h2>
             </div>
+
+            <span class="peak-label">PEAK VOLTAGE FOCUS</span>
         </div>
 
-        <div class="chart-grid">
+        <div class="graph-summary">
 
-            <div class="chart-card">
-                <h3>INDUCTOR VOLTAGE</h3>
+            <div>
+                <span>MAXIMUM VOLTAGE</span>
+                <strong id="graphPeakValue">-- V</strong>
+            </div>
+
+            <div>
+                <span>PEAK OCCURRENCE</span>
+                <strong id="graphPeakTime">-- s</strong>
+            </div>
+
+        </div>
+
+        <div class="chart-instructions">
+            Scroll horizontally to inspect the complete voltage waveform.
+        </div>
+
+        <div class="chart-scroll" id="chartScroll">
+
+            <div class="chart-wide">
                 <canvas id="voltageChart"></canvas>
             </div>
 
-            <div class="chart-card">
-                <h3>INDUCTOR CURRENT</h3>
-                <canvas id="currentChart"></canvas>
-            </div>
-
         </div>
+
+        <p class="graph-note">
+            The waveform is an illustrative mathematical simulation.
+            It is not a live physical voltage measurement.
+        </p>
 
     </section>
 
 
-    <!-- CONTROLS -->
+    <!-- 06: CONTROLS -->
     <section class="panel">
 
         <div class="section-heading">
@@ -316,14 +330,14 @@
 
         </div>
 
-        <p id="simulationStatus" class="simulation-status">
-            SYSTEM READY — WAITING FOR INPUT
-        </p>
+        <div class="simulation-status" id="simulationStatus">
+            Simulation ready
+        </div>
 
     </section>
 
 
-    <!-- CONVENTIONAL CIRCUIT -->
+    <!-- 07: CONVENTIONAL CIRCUIT -->
     <section class="panel">
 
         <div class="section-heading">
@@ -333,106 +347,91 @@
             </div>
         </div>
 
-        <p class="diagram-description">
-            Conceptual representation of a conventional fluorescent lamp circuit.
-        </p>
+        <div class="concept-box">
 
-        <div class="circuit-flow">
+            <h3>FUNCTIONAL COMPONENTS</h3>
 
-            <div class="circuit-component">
-                <strong>AC SUPPLY</strong>
-                <small>Electrical source</small>
+            <div class="concept-grid">
+
+                <div>
+                    <strong>POWER SUPPLY</strong>
+                    <p>Provides electrical energy to the lamp circuit.</p>
+                </div>
+
+                <div>
+                    <strong>STARTER</strong>
+                    <p>Controls the initial preheating sequence.</p>
+                </div>
+
+                <div>
+                    <strong>CHOKE / INDUCTOR</strong>
+                    <p>Produces the inductive voltage transient when current changes rapidly.</p>
+                </div>
+
+                <div>
+                    <strong>FLUORESCENT TUBE</strong>
+                    <p>Produces light during normal discharge operation.</p>
+                </div>
+
             </div>
 
-            <div class="flow-arrow">→</div>
-
-            <div class="circuit-component">
-                <strong>BALLAST</strong>
-                <small>Current limiting</small>
-            </div>
-
-            <div class="flow-arrow">→</div>
-
-            <div class="circuit-component">
-                <strong>FILAMENTS</strong>
-                <small>Electrode heating</small>
-            </div>
-
-            <div class="flow-arrow">→</div>
-
-            <div class="circuit-component">
-                <strong>STARTER</strong>
-                <small>Preheating sequence</small>
-            </div>
+            <p class="safety-note">
+                This section is a conceptual explanation only.
+                It is not a wiring guide for a mains-powered fluorescent lamp.
+            </p>
 
         </div>
-
-        <p class="note">
-            This is a conceptual diagram for learning. It is not a wiring guide.
-            Conventional fluorescent lamp circuits operate at hazardous mains voltage.
-        </p>
 
     </section>
 
 
-    <!-- DEMONSTRATION CONNECTIONS -->
+    <!-- 08: LOW VOLTAGE DEMONSTRATION -->
     <section class="panel">
 
         <div class="section-heading">
             <div>
                 <span class="section-number">08</span>
-                <h2>Low-Voltage Demonstration Connections</h2>
+                <h2>Low-Voltage Demonstration Concept</h2>
             </div>
         </div>
 
-        <div class="connection-grid">
+        <div class="concept-box">
 
-            <div class="connection-card">
-                <strong>LOW-VOLTAGE SUPPLY</strong>
-                <small>Provides demonstration power</small>
+            <div class="concept-grid">
+
+                <div>
+                    <strong>INDUCTOR BLOCK</strong>
+                    <p>Represents the inductive component in the demonstration.</p>
+                </div>
+
+                <div>
+                    <strong>STARTER CONTROL</strong>
+                    <p>Represents the switching action in the operating sequence.</p>
+                </div>
+
+                <div>
+                    <strong>VOLTAGE SENSING</strong>
+                    <p>Represents the protected voltage-monitoring function.</p>
+                </div>
+
+                <div>
+                    <strong>CONTROLLER</strong>
+                    <p>Updates the display and controls the visual indicators.</p>
+                </div>
+
             </div>
 
-            <div class="connection-card">
-                <strong>INDUCTOR</strong>
-                <small>Stores magnetic energy</small>
-            </div>
-
-            <div class="connection-card">
-                <strong>RELAY CONTACTS</strong>
-                <small>Represents starter switching</small>
-            </div>
-
-            <div class="connection-card">
-                <strong>VOLTAGE SENSING</strong>
-                <small>Protected measurement interface</small>
-            </div>
-
-            <div class="connection-card">
-                <strong>MICROCONTROLLER BOARD</strong>
-                <small>Controls simulation indicators</small>
-            </div>
-
-            <div class="connection-card">
-                <strong>ORANGE LEDS</strong>
-                <small>Represent electrode glow</small>
-            </div>
-
-            <div class="connection-card">
-                <strong>WHITE LED</strong>
-                <small>Represents tube illumination</small>
-            </div>
+            <p class="safety-note">
+                Functional block representation only. Actual hardware connections
+                require a verified protection design and teacher supervision.
+            </p>
 
         </div>
-
-        <p class="note">
-            This overview describes functional blocks, not physical wiring.
-            Actual electrical connections require suitable protection and teacher supervision.
-        </p>
 
     </section>
 
 
-    <!-- HARDWARE MONITORING -->
+    <!-- 09: HARDWARE MONITORING -->
     <section class="panel">
 
         <div class="section-heading">
@@ -441,39 +440,38 @@
                 <h2>Hardware Monitoring</h2>
             </div>
 
-            <span class="offline-label">NOT CONNECTED</span>
+            <span class="offline-label">OFFLINE</span>
         </div>
 
-        <div class="hardware-grid">
+        <div class="hardware-status">
 
-            <div class="measurement-card">
-                <span>HARDWARE VOLTAGE</span>
-                <strong id="hardwareVoltage">-- V</strong>
+            <div>
+                <span>BOARD CONNECTION</span>
+                <strong>NOT CONNECTED</strong>
             </div>
 
-            <div class="measurement-card">
-                <span>HARDWARE CURRENT</span>
-                <strong id="hardwareCurrent">-- A</strong>
+            <div>
+                <span>SENSOR DATA</span>
+                <strong>NOT AVAILABLE</strong>
             </div>
 
-            <div class="measurement-card">
-                <span>CONNECTION STATUS</span>
-                <strong id="hardwareConnection">OFFLINE</strong>
+            <div>
+                <span>LIVE HARDWARE VOLTAGE</span>
+                <strong>-- V</strong>
             </div>
 
         </div>
 
-        <p class="note">
-            Hardware monitoring will require a separate communication service.
-            The present GitHub Pages dashboard operates as a standalone simulation.
+        <p class="graph-note">
+            Hardware monitoring is currently inactive.
+            Values shown in the simulation are generated by the software model.
         </p>
 
     </section>
 
 
     <footer>
-        <p>FLUORESCENT TUBE ELECTRICAL SIMULATION</p>
-        <small>Educational Electrical Engineering Demonstration</small>
+        INDUCTIGLOW | ELECTRICAL ENGINEERING DEMONSTRATION
     </footer>
 
 </div>
