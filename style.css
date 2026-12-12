@@ -153,7 +153,7 @@ h3 {
 }
 
 
-/* FLUORESCENT TUBE */
+/* TUBE */
 
 .tube-container {
     min-height: 210px;
@@ -292,7 +292,7 @@ h3 {
 }
 
 
-/* COMPONENTS */
+/* COMPONENT STATUS */
 
 .component-grid {
     display: grid;
@@ -443,17 +443,58 @@ input[type="range"] {
 }
 
 
-/* VOLTAGE GRAPH */
+/* TWO-GRAPH LAYOUT */
+
+.waveform-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.waveform-card {
+    min-width: 0;
+    padding: 18px;
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.waveform-card h3 {
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 15px;
+}
+
+.individual-chart-scroll {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    background: var(--panel);
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    scrollbar-width: auto;
+}
+
+.individual-chart-wide {
+    width: 900px;
+    height: 300px;
+    padding: 10px;
+}
+
+.individual-chart-wide canvas {
+    width: 900px !important;
+    height: 280px !important;
+}
 
 .graph-summary {
     display: flex;
     flex-wrap: wrap;
-    gap: 50px;
-    background: #f4f8ff;
-    border: 1px solid #dce9fa;
-    padding: 18px 22px;
-    border-radius: 10px;
-    margin-bottom: 18px;
+    gap: 40px;
+    padding: 16px;
+    margin-top: 18px;
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 9px;
 }
 
 .graph-summary span {
@@ -462,49 +503,23 @@ input[type="range"] {
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 1px;
-    margin-bottom: 8px;
+    margin-bottom: 7px;
 }
 
 .graph-summary strong {
-    color: #d87919;
-    font-size: 24px;
-}
-
-.chart-instructions {
-    color: var(--muted);
-    font-size: 12px;
-    margin-bottom: 12px;
-}
-
-.chart-scroll {
-    width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: #ffffff;
-    padding: 15px;
-}
-
-.chart-wide {
-    width: 2400px;
-    height: 480px;
-}
-
-.chart-wide canvas {
-    width: 2400px !important;
-    height: 480px !important;
+    color: var(--orange);
+    font-size: 20px;
 }
 
 .graph-note {
     color: var(--muted);
     font-size: 11px;
     line-height: 1.7;
-    margin-top: 14px;
+    margin-top: 13px;
 }
 
 
-/* CONTROLS */
+/* SIMULATION CONTROLS */
 
 .control-buttons {
     display: flex;
@@ -526,6 +541,12 @@ button {
 button:hover {
     transform: translateY(-2px);
     filter: brightness(0.96);
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
 }
 
 .start-button {
@@ -596,7 +617,7 @@ button:hover {
 }
 
 
-/* HARDWARE STATUS */
+/* HARDWARE MONITORING */
 
 .hardware-status {
     display: grid;
@@ -654,6 +675,14 @@ footer {
     }
 
     .parameter-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .waveform-grid {
         grid-template-columns: 1fr;
     }
 
