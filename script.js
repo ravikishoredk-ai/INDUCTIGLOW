@@ -1,466 +1,626 @@
-// ==========================================
-// FLUORESCENT TUBE ELECTRICAL SIMULATION
-// JavaScript simulation controller
-// ==========================================
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-const $ = (id) => document.getElementById(id);
+:root {
+    --background: #080d18;
+    --panel: #111a2b;
+    --panel-light: #17243a;
+    --border: #263650;
+    --text: #edf3ff;
+    --muted: #8da1bd;
+    --blue: #4c9fff;
+    --cyan: #35d6e6;
+    --orange: #ff9d3d;
+    --green: #43d99b;
+    --red: #ff687a;
+}
 
-// Simulation settings
-let simulationRunning = false;
-let simulationTimer = null;
-let elapsedTime = 0;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-const SAMPLE_INTERVAL = 100;
-const MODELLED_CURRENT_FALL_TIME = 0.005; // 5 ms assumption
+body {
+    background: var(--background);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    padding: 30px 18px;
+}
 
-// Input elements
-const voltageInput = $("voltageInput");
-const voltageSlider = $("voltageSlider");
+.dashboard {
+    max-width: 1400px;
+    margin: auto;
+}
 
-const inductanceInput = $("inductanceInput");
-const inductanceSlider = $("inductanceSlider");
+.main-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 25px 5px 35px;
+}
 
-const currentInput = $("currentInput");
-const currentSlider = $("currentSlider");
+.eyebrow {
+    color: var(--cyan);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
 
-const starterControl = $("starterControl");
+h1 {
+    font-size: clamp(22px, 3vw, 34px);
+    font-weight: 800;
+    letter-spacing: -0.8px;
+}
 
-// Display elements
-const supplyDisplay = $("supplyDisplay");
-const starterDisplay = $("starterDisplay");
-const inductorDisplay = $("inductorDisplay");
-const controllerStatus = $("controllerStatus");
+.subtitle {
+    color: var(--muted);
+    margin-top: 10px;
+    font-size: 14px;
+}
 
-const inputVoltageValue = $("inputVoltageValue");
-const inductorVoltageValue = $("inductorVoltageValue");
-const currentValue = $("currentValue");
-const peakVoltageValue = $("peakVoltageValue");
-const energyValue = $("energyValue");
-const measuredInductance = $("measuredInductance");
+.system-status,
+.live-label,
+.offline-label {
+    padding: 10px 15px;
+    border-radius: 8px;
+    background: #172b32;
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
 
-const tubeStatus = $("tubeStatus");
-const tubeIllumination = $("tubeIllumination");
-const leftFilament = $("leftFilament");
-const rightFilament = $("rightFilament");
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    margin-right: 7px;
+    box-shadow: 0 0 10px var(--green);
+}
 
-const simulationStatus = $("simulationStatus");
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 22px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
 
-const startButton = $("startButton");
-const pauseButton = $("pauseButton");
-const resetButton = $("resetButton");
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
 
-// Hardware display
-const espStatus = $("espStatus");
-const hardwareVoltage = $("hardwareVoltage");
-const hardwareCurrent = $("hardwareCurrent");
+.section-heading > div {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
 
-// ==========================================
-// CHART CONFIGURATION
-// ==========================================
+.section-number {
+    background: #1d3b5b;
+    color: var(--cyan);
+    padding: 8px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 800;
+}
 
-const timeLabels = [];
-const voltageData = [];
-const currentData = [];
+h2 {
+    font-size: 19px;
+    font-weight: 700;
+}
 
-const voltageChart = new Chart($("voltageChart"), {
-    type: "line",
+h3 {
+    font-size: 13px;
+    letter-spacing: 1px;
+}
 
-    data: {
-        labels: timeLabels,
+.live-label {
+    background: #18333a;
+}
 
-        datasets: [{
-            label: "Modelled Voltage (V)",
-            data: voltageData,
-            borderWidth: 2,
-            pointRadius: 0,
-            tension: 0.25
-        }]
-    },
+.offline-label {
+    background: #35232b;
+    color: var(--red);
+}
 
-    options: {
-        responsive: true,
-        animation: false,
 
-        scales: {
-            x: {
-                title: {
-                    display: true,
-                    text: "Time (seconds)"
-                }
-            },
+/* FLUORESCENT TUBE */
 
-            y: {
-                title: {
-                    display: true,
-                    text: "Voltage (V)"
-                },
-                beginAtZero: true
-            }
-        }
+.tube-container {
+    min-height: 210px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    padding: 25px 10px;
+    background: radial-gradient(ellipse, #172d49, #0d1728 65%);
+    border: 1px solid #233a59;
+    border-radius: 12px;
+}
+
+.tube-assembly {
+    display: flex;
+    align-items: center;
+    width: min(750px, 90%);
+    height: 55px;
+}
+
+.tube-body {
+    height: 28px;
+    flex: 1;
+    border-radius: 30px;
+    background: linear-gradient(180deg, #26374c, #142238);
+    border: 2px solid #60748b;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.5s ease;
+    box-shadow: inset 0 0 10px #080d18;
+}
+
+.tube-text {
+    font-size: 9px;
+    color: #8296b0;
+    letter-spacing: 2px;
+    font-weight: 800;
+}
+
+.tube-body.lamp-on {
+    background: linear-gradient(180deg, #ffffff, #bceeff);
+    border-color: #e8fbff;
+    box-shadow:
+        0 0 15px #b8edff,
+        0 0 35px #5abfff,
+        0 0 65px rgba(65, 170, 255, 0.5);
+}
+
+.tube-body.lamp-on .tube-text {
+    color: #174267;
+}
+
+.electrode {
+    width: 16px;
+    height: 35px;
+    background: #52647a;
+    border-radius: 5px;
+    transition: 0.3s;
+}
+
+.electrode.glowing {
+    background: var(--orange);
+    box-shadow:
+        0 0 10px var(--orange),
+        0 0 25px var(--orange);
+}
+
+.tube-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--muted);
+}
+
+.tube-status {
+    text-align: center;
+    color: var(--cyan);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin: 20px 0 25px;
+}
+
+.subheading {
+    margin-bottom: 15px;
+    color: var(--muted);
+}
+
+.sequence-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+}
+
+.stage {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 12px;
+    opacity: 0.55;
+    transition: 0.3s;
+}
+
+.stage span {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 12px;
+}
+
+.stage strong {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.stage small {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.stage.active {
+    opacity: 1;
+    border-color: var(--cyan);
+    background: #163047;
+    box-shadow: 0 0 15px rgba(53, 214, 230, 0.12);
+}
+
+.stage.completed {
+    opacity: 1;
+    border-color: var(--green);
+}
+
+
+/* COMPONENTS */
+
+.component-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.component-card {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 20px;
+    text-align: center;
+}
+
+.component-icon {
+    display: block;
+    color: var(--cyan);
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.component-card strong {
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.component-card p {
+    color: var(--green);
+    font-size: 17px;
+    font-weight: 800;
+    margin-top: 12px;
+}
+
+
+/* PARAMETERS */
+
+.parameter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.parameter-card {
+    padding: 20px;
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+}
+
+.parameter-card label {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.input-row input {
+    width: 100%;
+    background: #0b1423;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 11px;
+    color: white;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.input-row span {
+    color: var(--cyan);
+    font-weight: 800;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: var(--cyan);
+    cursor: pointer;
+}
+
+
+/* MEASUREMENTS */
+
+.measurement-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+.measurement-card {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.measurement-card span {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+}
+
+.measurement-card strong {
+    font-size: 21px;
+    color: var(--cyan);
+}
+
+.measurement-card.highlight {
+    border-color: #6b4b2d;
+}
+
+.measurement-card.highlight strong {
+    color: var(--orange);
+}
+
+.note {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+    margin-top: 18px;
+}
+
+
+/* CHARTS */
+
+.chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.chart-card {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 20px;
+    min-width: 0;
+}
+
+.chart-card h3 {
+    margin-bottom: 20px;
+    color: var(--muted);
+}
+
+
+/* CONTROLS */
+
+.control-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+button {
+    border: none;
+    padding: 14px 22px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.15);
+}
+
+.start-button {
+    background: var(--green);
+    color: #071c16;
+}
+
+.pause-button {
+    background: #e6b64e;
+    color: #251b08;
+}
+
+.reset-button {
+    background: #34445d;
+    color: white;
+}
+
+.simulation-status {
+    margin-top: 20px;
+    color: var(--cyan);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+
+/* CIRCUIT OVERVIEW */
+
+.diagram-description {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.circuit-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.circuit-component,
+.connection-card {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 18px;
+    text-align: center;
+}
+
+.circuit-component strong,
+.connection-card strong {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+}
+
+.circuit-component small,
+.connection-card small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 8px;
+}
+
+.flow-arrow {
+    color: var(--cyan);
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.connection-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 13px;
+}
+
+.connection-card {
+    border-left: 3px solid var(--cyan);
+}
+
+
+/* HARDWARE */
+
+.hardware-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    padding: 30px 10px;
+    color: var(--muted);
+    line-height: 2;
+}
+
+footer p {
+    color: var(--cyan);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+footer small {
+    font-size: 10px;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+
+    .sequence-grid {
+        grid-template-columns: repeat(2, 1fr);
     }
-});
 
-const currentChart = new Chart($("currentChart"), {
-    type: "line",
-
-    data: {
-        labels: [],
-        
-        datasets: [{
-            label: "Modelled Current (A)",
-            data: currentData,
-            borderWidth: 2,
-            pointRadius: 0,
-            tension: 0.25
-        }]
-    },
-
-    options: {
-        responsive: true,
-        animation: false,
-
-        scales: {
-            x: {
-                title: {
-                    display: true,
-                    text: "Time (seconds)"
-                }
-            },
-
-            y: {
-                title: {
-                    display: true,
-                    text: "Current (A)"
-                },
-                beginAtZero: true
-            }
-        }
-    }
-});
-
-// ==========================================
-// READ SIMULATION PARAMETERS
-// ==========================================
-
-function getParameters() {
-
-    return {
-        voltage: Number(voltageInput.value),
-        inductance: Number(inductanceInput.value),
-        current: Number(currentInput.value),
-        starter: starterControl.value
-    };
-
-}
-
-// ==========================================
-// CALCULATE ELECTRICAL VALUES
-// ==========================================
-
-function calculateValues() {
-
-    const p = getParameters();
-
-    // Convert millihenry to henry
-    const inductanceH = p.inductance / 1000;
-
-    // Inductor energy: E = 1/2 LI²
-    const energy = 0.5 * inductanceH * p.current * p.current;
-
-    // Simplified illustrative model:
-    // V = L × change in current / assumed fall time
-    const modelledTransient =
-        (inductanceH * p.current) / MODELLED_CURRENT_FALL_TIME;
-
-    return {
-        energy: energy,
-        transient: modelledTransient,
-        inductanceH: inductanceH
-    };
-
-}
-
-// ==========================================
-// UPDATE DIGITAL MEASUREMENTS
-// ==========================================
-
-function updateMeasurements() {
-
-    const p = getParameters();
-    const values = calculateValues();
-
-    inputVoltageValue.textContent =
-        p.voltage.toFixed(2) + " V";
-
-    inductorVoltageValue.textContent =
-        p.voltage.toFixed(2) + " V";
-
-    currentValue.textContent =
-        p.current.toFixed(3) + " A";
-
-    peakVoltageValue.textContent =
-        values.transient.toFixed(2) + " V";
-
-    energyValue.textContent =
-        values.energy.toFixed(4) + " J";
-
-    measuredInductance.textContent =
-        p.inductance.toFixed(2) + " mH";
-
-    supplyDisplay.textContent =
-        p.voltage.toFixed(2) + " V";
-
-    starterDisplay.textContent =
-        p.starter.toUpperCase();
-
-    inductorDisplay.textContent =
-        p.inductance.toFixed(2) + " mH";
-
-    controllerStatus.textContent = "SIMULATION ACTIVE";
-
-    espStatus.textContent = "NOT CONNECTED";
-
-    hardwareVoltage.textContent = "-- V";
-    hardwareCurrent.textContent = "-- A";
-
-}
-
-// ==========================================
-// UPDATE FLUORESCENT TUBE ANIMATION
-// ==========================================
-
-function updateTube(glowLevel) {
-
-    const p = getParameters();
-
-    const illumination = Math.max(
-        0,
-        Math.min(1, glowLevel)
-    );
-
-    tubeIllumination.style.opacity = illumination;
-
-    leftFilament.style.opacity = illumination;
-    rightFilament.style.opacity = illumination;
-
-    if (p.starter === "open") {
-
-        tubeStatus.textContent = "STARTER OPEN";
-
-    } else {
-
-        tubeStatus.textContent = "STARTER CLOSED";
-
+    .component-grid {
+        grid-template-columns: repeat(2, 1fr);
     }
 
-}
-
-// ==========================================
-// SYNCHRONISE SLIDERS AND INPUTS
-// ==========================================
-
-function connectInputs(input, slider) {
-
-    input.addEventListener("input", () => {
-
-        slider.value = input.value;
-
-        updateMeasurements();
-
-        if (!simulationRunning) {
-            updateTube(0);
-        }
-
-    });
-
-    slider.addEventListener("input", () => {
-
-        input.value = slider.value;
-
-        updateMeasurements();
-
-        if (!simulationRunning) {
-            updateTube(0);
-        }
-
-    });
-
-}
-
-connectInputs(voltageInput, voltageSlider);
-connectInputs(inductanceInput, inductanceSlider);
-connectInputs(currentInput, currentSlider);
-
-// Starter control
-starterControl.addEventListener("change", () => {
-
-    updateMeasurements();
-
-    if (!simulationRunning) {
-        updateTube(0);
+    .parameter-grid,
+    .chart-grid {
+        grid-template-columns: 1fr;
     }
 
-});
-
-// ==========================================
-// ADD DATA TO LIVE GRAPHS
-// ==========================================
-
-function updateGraphs(time, voltage, current) {
-
-    timeLabels.push(time.toFixed(1));
-
-    voltageData.push(voltage);
-    currentData.push(current);
-
-    // Keep only the latest 60 readings
-    if (timeLabels.length > 60) {
-
-        timeLabels.shift();
-        voltageData.shift();
-        currentData.shift();
-
+    .connection-grid {
+        grid-template-columns: repeat(2, 1fr);
     }
-
-    voltageChart.update("none");
-    currentChart.update("none");
-
 }
 
-// ==========================================
-// SIMULATION ENGINE
-// ==========================================
+@media (max-width: 550px) {
 
-function simulationStep() {
-
-    const p = getParameters();
-    const values = calculateValues();
-
-    elapsedTime += SAMPLE_INTERVAL / 1000;
-
-    let modelledVoltage = p.voltage;
-    let modelledCurrent = p.current;
-    let glow = 0;
-
-    if (p.starter === "open") {
-
-        // Illustrative transient response
-        const transient =
-            values.transient *
-            Math.exp(-elapsedTime / 0.7);
-
-        modelledVoltage += transient;
-
-        glow = Math.exp(-elapsedTime / 1.2);
-
-    } else {
-
-        // Starter closed: no starting transient
-        modelledVoltage = p.voltage;
-
-        glow = 0.15;
-
+    body {
+        padding: 12px;
     }
 
-    // Simplified visual model only
-    updateTube(glow);
+    .panel {
+        padding: 17px;
+    }
 
-    updateGraphs(
-        elapsedTime,
-        modelledVoltage,
-        modelledCurrent
-    );
+    .sequence-grid,
+    .measurement-grid,
+    .hardware-grid,
+    .connection-grid {
+        grid-template-columns: 1fr;
+    }
 
-    inductorVoltageValue.textContent =
-        modelledVoltage.toFixed(2) + " V";
+    .component-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
 
-    peakVoltageValue.textContent =
-        values.transient.toFixed(2) + " V";
+    h2 {
+        font-size: 16px;
+    }
 
-    simulationStatus.textContent =
-        "RUNNING — EDUCATIONAL MODEL";
+    .circuit-flow {
+        flex-direction: column;
+    }
 
+    .flow-arrow {
+        transform: rotate(90deg);
+    }
+
+    .control-buttons button {
+        width: 100%;
+    }
 }
-
-// ==========================================
-// START SIMULATION
-// ==========================================
-
-startButton.addEventListener("click", () => {
-
-    if (simulationRunning) return;
-
-    simulationRunning = true;
-
-    simulationStatus.textContent =
-        "SIMULATION RUNNING";
-
-    startButton.disabled = true;
-    pauseButton.disabled = false;
-
-    simulationTimer = setInterval(
-        simulationStep,
-        SAMPLE_INTERVAL
-    );
-
-});
-
-// ==========================================
-// PAUSE SIMULATION
-// ==========================================
-
-pauseButton.addEventListener("click", () => {
-
-    simulationRunning = false;
-
-    clearInterval(simulationTimer);
-
-    startButton.disabled = false;
-    pauseButton.disabled = true;
-
-    simulationStatus.textContent =
-        "SIMULATION PAUSED";
-
-});
-
-// ==========================================
-// RESET SIMULATION
-// ==========================================
-
-resetButton.addEventListener("click", () => {
-
-    simulationRunning = false;
-
-    clearInterval(simulationTimer);
-
-    elapsedTime = 0;
-
-    timeLabels.length = 0;
-    voltageData.length = 0;
-    currentData.length = 0;
-
-    voltageChart.update();
-    currentChart.update();
-
-    startButton.disabled = false;
-    pauseButton.disabled = true;
-
-    simulationStatus.textContent =
-        "SIMULATION RESET";
-
-    updateTube(0);
-    updateMeasurements();
-
-});
-
-// ==========================================
-// INITIAL DASHBOARD STATE
-// ==========================================
-
-pauseButton.disabled = true;
-
-updateMeasurements();
-updateTube(0);
-
-simulationStatus.textContent =
-    "READY TO START";
