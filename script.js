@@ -61,6 +61,7 @@ let currentStage = 0;
 let animationTimer = null;
 
 let voltageChart = null;
+let currentChart = null;
 
 const simulationDuration = 8;
 const peakTime = 4.35;
@@ -94,7 +95,7 @@ function calculateEnergy(L, I) {
 
 
 // ==========================================
-// CALCULATE ILLUSTRATIVE TRANSIENT
+// ILLUSTRATIVE TRANSIENT MODEL
 // V = L × di/dt
 //
 // Assumed current fall time = 5 ms.
@@ -154,29 +155,11 @@ function updateMeasurements() {
     document.getElementById("supplyDisplay").textContent =
         p.voltage.toFixed(2) + " V";
 
-    let displayedVoltage = p.voltage;
-
-    if (currentStage === 4) {
-        displayedVoltage = peak;
-    }
+    const displayedVoltage =
+        currentStage === 4 ? peak : p.voltage;
 
     inductorVoltageValue.textContent =
         displayedVoltage.toFixed(2) + " V";
-
-}
-
-
-// ==========================================
-// UPDATE ALL PARAMETER DISPLAYS
-// ==========================================
-
-function updateParameters() {
-
-    updateMeasurements();
-
-    if (voltageChart && !running) {
-        createVoltageChart();
-    }
 
 }
 
@@ -203,13 +186,29 @@ function connectInputs(input, slider) {
 
 }
 
+
+// ==========================================
+// UPDATE PARAMETERS
+// ==========================================
+
+function updateParameters() {
+
+    updateMeasurements();
+
+    if (!running) {
+        createVoltageChart();
+    }
+
+}
+
+
 connectInputs(voltageInput, voltageSlider);
 connectInputs(inductanceInput, inductanceSlider);
 connectInputs(currentInput, currentSlider);
 
 
 // ==========================================
-// STAGE DISPLAY
+// UPDATE STAGE DISPLAY
 // ==========================================
 
 function updateStage(stageNumber) {
@@ -242,11 +241,8 @@ function setStarter(state) {
 
     starterDisplay.textContent = state;
 
-    if (state === "CLOSED") {
-        starterDisplay.style.color = "#d87919";
-    } else {
-        starterDisplay.style.color = "#159b68";
-    }
+    starterDisplay.style.color =
+        state === "CLOSED" ? "#d87919" : "#159b68";
 
 }
 
@@ -271,23 +267,17 @@ function setLamp(enabled) {
 
     tube.classList.toggle("lamp-on", enabled);
 
-    if (enabled) {
-        tubeStatus.textContent = "LAMP ILLUMINATED";
-    } else {
-        tubeStatus.textContent = "LAMP OFF";
-    }
+    tubeStatus.textContent =
+        enabled ? "LAMP ILLUMINATED" : "LAMP OFF";
 
 }
 
 
 // ==========================================
-// GENERATE VOLTAGE WAVEFORM
-//
-// The short peak is illustrative.
-// It is not a measured hardware waveform.
+// GENERATE BOTH WAVEFORMS
 // ==========================================
 
-function generateVoltageData() {
+function generateWaveformData() {
 
     const p = getParameters();
 
@@ -298,13 +288,14 @@ function generateVoltageData() {
 
     const peak = p.voltage + transient;
 
-    const points = [];
+    const voltagePoints = [];
+    const currentPoints = [];
 
     const sampleInterval = 0.01;
 
     for (
         let time = 0;
-        time <= simulationDuration;
+        time <= simulationDuration + 0.0001;
         time += sampleInterval
     ) {
 
@@ -314,44 +305,197 @@ function generateVoltageData() {
             -0.5 * distance * distance
         );
 
-        const voltage = p.voltage + transient * pulse;
+        const voltage =
+            p.voltage + transient * pulse;
 
-        points.push({
+        let current = 0;
+
+        if (time >= 1.5 && time < 4) {
+
+            current = p.current;
+
+        } else if (time >= 4 && time < 4.7) {
+
+            current = p.current * 0.5;
+
+        } else if (time >= 4.7) {
+
+            current = p.current;
+
+        }
+
+        voltagePoints.push({
             x: Number(time.toFixed(2)),
             y: voltage
+        });
+
+        currentPoints.push({
+            x: Number(time.toFixed(2)),
+            y: current
         });
 
     }
 
     return {
-        points,
-        peak,
-        transient
+        voltagePoints,
+        currentPoints,
+        peak
     };
 
 }
 
 
 // ==========================================
-// CREATE VOLTAGE CHART
+// COMMON CHART OPTIONS
+// ==========================================
+
+function chartOptions(yAxisTitle, maximum) {
+
+    return {
+
+        responsive: false,
+
+        animation: false,
+
+        maintainAspectRatio: false,
+
+        interaction: {
+            mode: "nearest",
+            intersect: false
+        },
+
+        plugins: {
+
+            legend: {
+                display: true,
+                position: "top",
+
+                labels: {
+                    color: "#52647a",
+                    usePointStyle: true,
+                    padding: 15
+                }
+            },
+
+            tooltip: {
+
+                callbacks: {
+
+                    title: function(items) {
+
+                        return "Time: " +
+                            items[0].parsed.x.toFixed(2) + " s";
+
+                    },
+
+                    label: function(item) {
+
+                        return "Value: " +
+                            item.parsed.y.toFixed(3);
+
+                    }
+
+                }
+
+            }
+
+        },
+
+        scales: {
+
+            x: {
+
+                type: "linear",
+
+                min: 0,
+
+                max: simulationDuration,
+
+                title: {
+                    display: true,
+                    text: "TIME (SECONDS)",
+                    color: "#52647a",
+                    font: {
+                        weight: "bold"
+                    }
+                },
+
+                ticks: {
+                    color: "#718096",
+                    stepSize: 0.5
+                },
+
+                grid: {
+                    color: "#edf1f6"
+                }
+
+            },
+
+            y: {
+
+                beginAtZero: true,
+
+                suggestedMax: maximum,
+
+                title: {
+                    display: true,
+                    text: yAxisTitle,
+                    color: "#52647a",
+                    font: {
+                        weight: "bold"
+                    }
+                },
+
+                ticks: {
+                    color: "#718096"
+                },
+
+                grid: {
+                    color: "#edf1f6"
+                }
+
+            }
+
+        }
+
+    };
+
+}
+
+
+// ==========================================
+// CREATE VOLTAGE AND CURRENT CHARTS
 // ==========================================
 
 function createVoltageChart() {
 
-    const canvas = document.getElementById("voltageChart");
+    const voltageCanvas =
+        document.getElementById("voltageChart");
+
+    const currentCanvas =
+        document.getElementById("currentChart");
 
     if (voltageChart) {
         voltageChart.destroy();
     }
 
-    const waveform = generateVoltageData();
+    if (currentChart) {
+        currentChart.destroy();
+    }
+
+    const waveform = generateWaveformData();
+
+    const p = getParameters();
 
     const peakPoint = [{
         x: peakTime,
         y: waveform.peak
     }];
 
-    voltageChart = new Chart(canvas, {
+
+    // VOLTAGE GRAPH
+
+    voltageChart = new Chart(voltageCanvas, {
 
         type: "line",
 
@@ -360,143 +504,93 @@ function createVoltageChart() {
             datasets: [
 
                 {
-                    label: "Inductor Voltage",
-                    data: waveform.points,
+                    label: "Voltage (V)",
 
-                    borderColor: "#2878df",
-                    borderWidth: 2.5,
+                    data: waveform.voltagePoints,
+
+                    borderColor: "#159bb4",
+
+                    backgroundColor: "rgba(21,155,180,0.12)",
+
+                    borderWidth: 2,
 
                     pointRadius: 0,
+
                     pointHoverRadius: 4,
 
                     fill: true,
-
-                    backgroundColor: "rgba(40, 120, 223, 0.08)",
 
                     tension: 0
                 },
 
                 {
                     label: "Peak Voltage",
+
                     data: peakPoint,
 
                     showLine: false,
 
-                    pointRadius: 8,
-                    pointHoverRadius: 11,
+                    pointRadius: 7,
+
+                    pointHoverRadius: 10,
 
                     pointBackgroundColor: "#f08a24",
+
                     pointBorderColor: "#ffffff",
-                    pointBorderWidth: 3
+
+                    pointBorderWidth: 2
                 }
 
             ]
 
         },
 
-        options: {
+        options: chartOptions(
+            "VOLTAGE (V)",
+            waveform.peak * 1.15
+        )
 
-            responsive: false,
+    });
 
-            animation: false,
 
-            maintainAspectRatio: false,
+    // CURRENT GRAPH
 
-            interaction: {
-                mode: "nearest",
-                intersect: false
-            },
+    currentChart = new Chart(currentCanvas, {
 
-            plugins: {
+        type: "line",
 
-                legend: {
-                    display: true,
-                    position: "top",
+        data: {
 
-                    labels: {
-                        color: "#52647a",
-                        usePointStyle: true,
-                        padding: 20
-                    }
-                },
+            datasets: [
 
-                tooltip: {
+                {
+                    label: "Current (A)",
 
-                    callbacks: {
+                    data: waveform.currentPoints,
 
-                        title: function (items) {
-                            return "Time: " +
-                                items[0].parsed.x.toFixed(2) + " s";
-                        },
+                    borderColor: "#f08a24",
 
-                        label: function (item) {
-                            return "Voltage: " +
-                                item.parsed.y.toFixed(2) + " V";
-                        }
+                    backgroundColor: "rgba(240,138,36,0.12)",
 
-                    }
+                    borderWidth: 2,
 
+                    pointRadius: 1,
+
+                    pointHoverRadius: 4,
+
+                    fill: true,
+
+                    tension: 0
                 }
 
-            },
+            ]
 
-            scales: {
+        },
 
-                x: {
-
-                    type: "linear",
-
-                    min: 0,
-                    max: simulationDuration,
-
-                    title: {
-                        display: true,
-                        text: "TIME (SECONDS)",
-                        color: "#52647a",
-                        font: {
-                            weight: "bold"
-                        }
-                    },
-
-                    ticks: {
-                        color: "#718096",
-                        stepSize: 0.5
-                    },
-
-                    grid: {
-                        color: "#edf1f6"
-                    }
-
-                },
-
-                y: {
-
-                    beginAtZero: true,
-
-                    suggestedMax: waveform.peak * 1.15,
-
-                    title: {
-                        display: true,
-                        text: "INDUCTOR VOLTAGE (V)",
-                        color: "#52647a",
-                        font: {
-                            weight: "bold"
-                        }
-                    },
-
-                    ticks: {
-                        color: "#718096"
-                    },
-
-                    grid: {
-                        color: "#edf1f6"
-                    }
-
-                }
-
-            }
-
-        }
+        options: chartOptions(
+            "CURRENT (A)",
+            Math.max(p.current * 1.2, 0.01)
+        )
 
     });
 
@@ -532,10 +626,10 @@ function updateSimulation(elapsed) {
         simulationStatus.textContent =
             "Stage 1: Initial state";
 
-    }
+        inductorVoltageValue.textContent =
+            p.voltage.toFixed(2) + " V";
 
-
-    else if (elapsed < 1.5) {
+    } else if (elapsed < 1.5) {
 
         currentStage = 2;
 
@@ -550,10 +644,10 @@ function updateSimulation(elapsed) {
         simulationStatus.textContent =
             "Stage 2: Glow discharge";
 
-    }
+        inductorVoltageValue.textContent =
+            p.voltage.toFixed(2) + " V";
 
-
-    else if (elapsed < 4) {
+    } else if (elapsed < 4) {
 
         currentStage = 3;
 
@@ -568,10 +662,10 @@ function updateSimulation(elapsed) {
         simulationStatus.textContent =
             "Stage 3: Preheating";
 
-    }
+        inductorVoltageValue.textContent =
+            p.voltage.toFixed(2) + " V";
 
-
-    else if (elapsed < 4.7) {
+    } else if (elapsed < 4.7) {
 
         currentStage = 4;
 
@@ -589,10 +683,7 @@ function updateSimulation(elapsed) {
         simulationStatus.textContent =
             "Stage 4: Inductive voltage transient";
 
-    }
-
-
-    else {
+    } else {
 
         currentStage = 5;
 
@@ -636,7 +727,6 @@ function simulationLoop() {
         running = false;
 
         clearInterval(animationTimer);
-
         animationTimer = null;
 
         simulationStatus.textContent =
@@ -645,8 +735,6 @@ function simulationLoop() {
         controllerStatus.textContent = "COMPLETED";
 
         startButton.disabled = false;
-
-        return;
 
     }
 
@@ -713,7 +801,6 @@ function pauseSimulation() {
     paused = true;
 
     clearInterval(animationTimer);
-
     animationTimer = null;
 
     controllerStatus.textContent = "PAUSED";
@@ -739,7 +826,6 @@ function resetSimulation() {
     currentStage = 0;
 
     clearInterval(animationTimer);
-
     animationTimer = null;
 
     for (let i = 1; i <= 5; i++) {
@@ -770,8 +856,6 @@ function resetSimulation() {
 
     createVoltageChart();
 
-    document.getElementById("chartScroll").scrollLeft = 0;
-
 }
 
 
@@ -799,7 +883,7 @@ resetButton.addEventListener(
 // INITIALISE
 // ==========================================
 
-updateParameters();
+updateMeasurements();
 
 createVoltageChart();
 
