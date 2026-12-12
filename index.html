@@ -21,9 +21,7 @@
         <div>
             <p class="eyebrow">ELECTRICAL ENGINEERING LABORATORY</p>
             <h1>FLUORESCENT TUBE ELECTRICAL SIMULATION</h1>
-            <p class="subtitle">
-                Electrical Characteristics & Transient Analysis
-            </p>
+            <p class="subtitle">Electrical Characteristics & Transient Analysis</p>
         </div>
 
         <div class="system-status">
@@ -33,7 +31,7 @@
     </header>
 
 
-    <!-- 01: MAIN SIMULATION -->
+    <!-- 01: TUBE SIMULATION -->
     <section class="panel">
 
         <div class="section-heading">
@@ -54,9 +52,7 @@
                 <div class="electrode" id="leftFilament"></div>
 
                 <div class="tube-body" id="tubeIllumination">
-                    <span class="tube-text">
-                        FLUORESCENT DISCHARGE TUBE
-                    </span>
+                    <span class="tube-text">FLUORESCENT DISCHARGE TUBE</span>
                 </div>
 
                 <div class="electrode" id="rightFilament"></div>
@@ -67,9 +63,7 @@
 
         </div>
 
-        <div class="tube-status">
-            <span id="tubeStatus">LAMP OFF</span>
-        </div>
+        <div class="tube-status" id="tubeStatus">LAMP OFF</div>
 
         <h3 class="subheading">OPERATING SEQUENCE</h3>
 
@@ -151,7 +145,7 @@
     </section>
 
 
-    <!-- 03: PARAMETERS -->
+    <!-- 03: SIMULATION PARAMETERS -->
     <section class="panel">
 
         <div class="section-heading">
@@ -176,7 +170,6 @@
                     min="1" max="24" step="0.1" value="5">
             </div>
 
-
             <div class="parameter-card">
                 <label for="inductanceInput">INDUCTANCE</label>
 
@@ -189,7 +182,6 @@
                 <input type="range" id="inductanceSlider"
                     min="1" max="100" step="1" value="5">
             </div>
-
 
             <div class="parameter-card">
                 <label for="currentInput">INDUCTOR CURRENT</label>
@@ -244,6 +236,7 @@
         </div>
 
         <div class="calculation-info">
+
             <div>
                 <span>STORED ENERGY</span>
                 <strong id="energyValue">0.000100 J</strong>
@@ -253,21 +246,52 @@
                 <span>INDUCTANCE</span>
                 <strong id="measuredInductance">5 mH</strong>
             </div>
+
         </div>
 
     </section>
 
 
-    <!-- 05: PEAK VOLTAGE GRAPH -->
+    <!-- 05: TWO WAVEFORM GRAPHS -->
     <section class="panel">
 
         <div class="section-heading">
             <div>
                 <span class="section-number">05</span>
-                <h2>Live Voltage Transient Analysis</h2>
+                <h2>Live Waveform Analysis</h2>
             </div>
 
             <span class="peak-label">PEAK VOLTAGE FOCUS</span>
+        </div>
+
+        <div class="waveform-grid">
+
+            <!-- VOLTAGE GRAPH -->
+            <div class="waveform-card">
+
+                <h3>INDUCTOR VOLTAGE</h3>
+
+                <div class="individual-chart-scroll">
+                    <div class="individual-chart-wide">
+                        <canvas id="voltageChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- CURRENT GRAPH -->
+            <div class="waveform-card">
+
+                <h3>INDUCTOR CURRENT</h3>
+
+                <div class="individual-chart-scroll">
+                    <div class="individual-chart-wide">
+                        <canvas id="currentChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
         </div>
 
         <div class="graph-summary">
@@ -284,21 +308,10 @@
 
         </div>
 
-        <div class="chart-instructions">
-            Scroll horizontally to inspect the complete voltage waveform.
-        </div>
-
-        <div class="chart-scroll" id="chartScroll">
-
-            <div class="chart-wide">
-                <canvas id="voltageChart"></canvas>
-            </div>
-
-        </div>
-
         <p class="graph-note">
-            The waveform is an illustrative mathematical simulation.
-            It is not a live physical voltage measurement.
+            Scroll horizontally inside either graph to inspect the waveform.
+            The displayed waveforms are illustrative mathematical simulations,
+            not physical measurements.
         </p>
 
     </section>
@@ -365,7 +378,7 @@
 
                 <div>
                     <strong>CHOKE / INDUCTOR</strong>
-                    <p>Produces the inductive voltage transient when current changes rapidly.</p>
+                    <p>Produces an inductive voltage transient when current changes rapidly.</p>
                 </div>
 
                 <div>
@@ -385,7 +398,7 @@
     </section>
 
 
-    <!-- 08: LOW VOLTAGE DEMONSTRATION -->
+    <!-- 08: LOW-VOLTAGE DEMONSTRATION -->
     <section class="panel">
 
         <div class="section-heading">
